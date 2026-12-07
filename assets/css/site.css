@@ -1,0 +1,424 @@
+/* Studio-Seite Project Poppy Games
+   Farben und Schrift nach marke/markenregeln.md (dunkle Fassung).
+   Nur lokale Schriften, keine fremden Skripte, keine Cookies. */
+
+@font-face {
+  font-family: "Fredoka";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/fredoka/fredoka-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Fredoka";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../fonts/fredoka/fredoka-latin-600-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Fredoka";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/fredoka/fredoka-latin-700-normal.woff2") format("woff2");
+}
+
+:root {
+  --grund: #17152A;
+  --flaeche: #211E3A;
+  --linie: #34304F;
+  --bluete: #F0513A;
+  --bluete-hinten: #C24537;
+  --text: #FFFFFF;
+  --grau: #B4B0C6;
+  --mitte: #1D1A2B;
+  --rand: clamp(20px, 5vw, 48px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--grund);
+  color: var(--text);
+  font-family: "Fredoka", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-weight: 400;
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+
+a {
+  color: var(--bluete);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--text);
+}
+
+a:focus-visible,
+.knopf:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.sprungmarke {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+}
+
+.sprungmarke:focus {
+  left: var(--rand);
+  top: 12px;
+  z-index: 10;
+  background: var(--text);
+  color: var(--grund);
+  padding: 8px 14px;
+  border-radius: 8px;
+}
+
+.unsichtbar {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.innen {
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0 var(--rand);
+}
+
+/* Kopfzeile */
+
+.kopf {
+  border-bottom: 1px solid var(--linie);
+}
+
+.kopf .innen {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 72px;
+  flex-wrap: wrap;
+}
+
+.kopf-marke {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 1.25rem;
+  letter-spacing: -0.015em;
+}
+
+.kopf-marke svg {
+  width: 36px;
+  height: 36px;
+  flex: none;
+}
+
+.kopf nav ul {
+  display: flex;
+  gap: 4px 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  flex-wrap: wrap;
+}
+
+.kopf nav a {
+  color: var(--grau);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.kopf nav a:hover {
+  color: var(--text);
+}
+
+/* Bühne mit Logo */
+
+.buehne {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(56px, 10vw, 120px) 0 clamp(56px, 9vw, 104px);
+  background: radial-gradient(900px 560px at 50% 40%, #241F44 0%, var(--grund) 70%);
+}
+
+.deko {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.deko svg {
+  position: absolute;
+  opacity: 0.28;
+}
+
+.buehne .innen {
+  position: relative;
+  text-align: center;
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(16px, 3.2vw, 34px);
+  margin: 0 0 28px;
+  text-align: left;
+  font-weight: 700;
+}
+
+.logo svg {
+  width: clamp(104px, 17vw, 172px);
+  height: auto;
+  flex: none;
+}
+
+.logo-schrift {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.logo-schrift .project,
+.logo-schrift .games {
+  font-size: clamp(0.9rem, 2vw, 1.25rem);
+  font-weight: 600;
+  letter-spacing: 0.34em;
+  line-height: 1.2;
+}
+
+.logo-schrift .project {
+  color: var(--bluete);
+}
+
+.logo-schrift .games {
+  color: var(--grau);
+}
+
+.logo-schrift .poppy {
+  font-size: clamp(3.4rem, 10.3vw, 6.4rem);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.05;
+  color: var(--text);
+}
+
+.leitsatz {
+  margin: 0 0 12px;
+  font-size: clamp(1.5rem, 3.6vw, 2.1rem);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--bluete);
+}
+
+.vorstellung {
+  max-width: 34em;
+  margin: 0 auto 32px;
+  color: var(--grau);
+}
+
+.knoepfe {
+  display: flex;
+  justify-content: center;
+  gap: 12px 16px;
+  flex-wrap: wrap;
+}
+
+.knopf {
+  display: inline-block;
+  padding: 12px 24px;
+  border-radius: 999px;
+  font-weight: 600;
+  text-decoration: none;
+  border: 2px solid var(--bluete);
+}
+
+.knopf-voll {
+  background: var(--bluete);
+  color: var(--grund);
+}
+
+.knopf-voll:hover {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--grund);
+}
+
+.knopf-rand {
+  color: var(--text);
+}
+
+.knopf-rand:hover {
+  border-color: var(--text);
+}
+
+/* Abschnitte */
+
+.abschnitt {
+  padding: clamp(48px, 8vw, 88px) 0;
+  border-top: 1px solid var(--linie);
+}
+
+.abschnitt h2 {
+  margin: 0 0 8px;
+  font-size: clamp(1.75rem, 4vw, 2.4rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.abschnitt .einleitung {
+  margin: 0 0 32px;
+  color: var(--grau);
+  max-width: 38em;
+}
+
+.karten {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+
+.karte {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 28px;
+  background: var(--flaeche);
+  border: 1px solid var(--linie);
+  border-radius: 20px;
+}
+
+.karte h3 {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.karte p {
+  margin: 0;
+  color: var(--grau);
+}
+
+.karte .mehr {
+  margin-top: auto;
+  padding-top: 8px;
+  font-weight: 600;
+}
+
+.hinweis {
+  align-self: flex-start;
+  padding: 2px 12px;
+  border-radius: 999px;
+  background: rgba(240, 81, 58, 0.16);
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.kontakt-liste {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  margin: 0 0 24px;
+}
+
+.kontakt-liste .wert {
+  font-size: 1.2rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.klein {
+  font-size: 0.95rem;
+  color: var(--grau);
+}
+
+/* Fußzeile */
+
+.fuss {
+  border-top: 1px solid var(--linie);
+  padding: 28px 0 36px;
+  font-size: 0.95rem;
+  color: var(--grau);
+}
+
+.fuss .innen {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px 24px;
+  flex-wrap: wrap;
+}
+
+.fuss p {
+  margin: 0;
+}
+
+.fuss ul {
+  display: flex;
+  gap: 4px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  flex-wrap: wrap;
+}
+
+.fuss a {
+  color: var(--grau);
+}
+
+.fuss a:hover {
+  color: var(--text);
+}
+
+@media (max-width: 560px) {
+  .kopf .innen {
+    padding-top: 14px;
+  }
+
+  .kopf nav {
+    width: 100%;
+    padding-bottom: 12px;
+  }
+
+  .logo {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .logo-schrift {
+    align-items: center;
+  }
+
+  .deko svg:not(:nth-child(6)) {
+    display: none;
+  }
+}
