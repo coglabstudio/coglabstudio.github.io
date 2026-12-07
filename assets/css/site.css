@@ -1,5 +1,5 @@
 /* Studio-Seite Project Poppy Games
-   Farben und Schrift nach marke/markenregeln.md (dunkle Fassung).
+   Farben nur aus der Farbtabelle der Markenregeln (dunkle Fassung), Schrift Fredoka.
    Nur lokale Schriften, keine fremden Skripte, keine Cookies. */
 
 @font-face {
@@ -26,8 +26,8 @@
 
 :root {
   --grund: #17152A;
-  --flaeche: #211E3A;
-  --linie: #34304F;
+  --flaeche: #1D1A2B;
+  --linie: #5F5B6E;
   --bluete: #F0513A;
   --bluete-hinten: #C24537;
   --text: #FFFFFF;
@@ -166,7 +166,7 @@ a:focus-visible,
   position: relative;
   overflow: hidden;
   padding: clamp(56px, 10vw, 120px) 0 clamp(56px, 9vw, 104px);
-  background: radial-gradient(900px 560px at 50% 40%, #241F44 0%, var(--grund) 70%);
+  background: radial-gradient(900px 560px at 50% 40%, var(--flaeche) 0%, var(--grund) 70%);
 }
 
 .deko {
@@ -185,17 +185,21 @@ a:focus-visible,
   text-align: center;
 }
 
+/* Logo wie in den Markenregeln: Bildmarke links, Schriftzug in drei Zeilen,
+   Größen 26 : 132 : 26, Bildmarke 220 und Abstand 44 (bei 960 × 480).
+   Alle Maße hängen an der Schriftgröße von „Poppy“ (1em). */
 .logo {
   display: inline-flex;
   align-items: center;
-  gap: clamp(16px, 3.2vw, 34px);
+  gap: 0.333em;
   margin: 0 0 28px;
   text-align: left;
+  font-size: clamp(3.4rem, 10.3vw, 6.4rem);
   font-weight: 700;
 }
 
 .logo svg {
-  width: clamp(104px, 17vw, 172px);
+  width: 1.667em;
   height: auto;
   flex: none;
 }
@@ -208,7 +212,7 @@ a:focus-visible,
 
 .logo-schrift .project,
 .logo-schrift .games {
-  font-size: clamp(0.9rem, 2vw, 1.25rem);
+  font-size: 0.197em;
   font-weight: 600;
   letter-spacing: 0.34em;
   line-height: 1.2;
@@ -223,7 +227,7 @@ a:focus-visible,
 }
 
 .logo-schrift .poppy {
-  font-size: clamp(3.4rem, 10.3vw, 6.4rem);
+  font-size: 1em;
   font-weight: 700;
   letter-spacing: -0.015em;
   line-height: 1.05;
@@ -407,15 +411,6 @@ a:focus-visible,
   .kopf nav {
     width: 100%;
     padding-bottom: 12px;
-  }
-
-  .logo {
-    flex-direction: column;
-    text-align: center;
-  }
-
-  .logo-schrift {
-    align-items: center;
   }
 
   .deko svg:not(:nth-child(6)) {
