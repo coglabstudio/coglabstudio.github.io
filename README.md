@@ -28,3 +28,4 @@ Studio-Seite von **Project Poppy Games** unter https://www.projectpoppygames.de/
 - Die Fußzeile verlinkt Impressum und Datenschutz unter `/flowlogic/`, bis das Studio eigene Rechtsseiten hat.
 - Kein Repo in eine GitHub-Organisation übertragen. GitHub leitet Pages-Adressen dabei nicht weiter.
 - Änderungen nur als Pull Request.
+- Nach jeder Änderung an `assets/css/site.css` oder `assets/js/bluete.js` die Angabe `?v=…` an beiden Links in `index.html` auf das Datum der Änderung setzen (zum Beispiel `?v=2026-12-24`, am selben Tag mit Zusatz `-2`). GitHub Pages lässt Browser diese Dateien 10 Minuten lang zwischenspeichern. Ohne neue Angabe kombinieren Browser in dieser Zeit die neue Seite mit der alten Gestaltung, und die Seite sieht kaputt aus. Geänderte Bilder oder Schriften unter neuem Dateinamen ablegen.
