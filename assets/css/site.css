@@ -1,7 +1,9 @@
-/* Studio-Seite Project Poppy Games
-   Farben nur aus der Farbtabelle der Markenregeln (dunkle Fassung), Schrift Fredoka 600 und 700
-   (Fließtext 600, entschieden am 07.12.2026).
-   Nur lokale Schriften, keine fremden Skripte, keine Cookies. */
+/* Studio-Seite Project Poppy Games, Gestaltung „Blütenflug“
+   Farben nur aus der Farbtabelle der Markenregeln (dunkle Fassung), Transparenz und Verläufe nur
+   zwischen diesen Farben. Schrift Fredoka 600 (Fließtext) und 700, lokal.
+   Keine fremden Schriften, Skripte, Videos oder Cookies. Die Bewegung beim Scrollen steuert das
+   eigene Skript assets/js/bluete.js. Ohne Skript, bei „weniger Bewegung“ im Gerät oder mit dem
+   Schalter „Bewegung anhalten“ steht alles still. */
 
 @font-face {
   font-family: "Fredoka";
@@ -18,16 +20,32 @@
   src: url("../fonts/fredoka/fredoka-latin-700-normal.woff2") format("woff2");
 }
 
+/* Für den Auftritt der Blüte beim Laden: Öffnen und Drehen als eigene Größen */
+@property --start-auf {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+@property --start-dreh {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+
 :root {
   --grund: #17152A;
   --flaeche: #1D1A2B;
   --linie: #5F5B6E;
   --bluete: #F0513A;
-  --bluete-hinten: #C24537;
+  --bluete-tief: #C24537;
+  --rot: #E5432D;
+  --rot-dunkel: #B93A2D;
   --text: #FFFFFF;
   --grau: #B4B0C6;
-  --mitte: #1D1A2B;
-  --rand: clamp(20px, 5vw, 48px);
+  --rand: clamp(20px, 5vw, 56px);
+  --kopf-hoehe: 68px;
+  --glas: linear-gradient(160deg, rgba(29, 26, 43, 0.9), rgba(23, 21, 42, 0.82));
+  --glas-rand: rgba(180, 176, 198, 0.16);
 }
 
 *,
@@ -39,33 +57,64 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  -webkit-tap-highlight-color: rgba(240, 81, 58, 0.25);
+  background: var(--grund);
+  scroll-padding-top: calc(var(--kopf-hoehe) + 12px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 body {
   margin: 0;
-  background: var(--grund);
+  min-height: 100vh;
+  background:
+    radial-gradient(70% 45% at 85% 8%, rgba(185, 58, 45, 0.22), rgba(23, 21, 42, 0) 70%),
+    radial-gradient(60% 40% at 0% 55%, rgba(95, 91, 110, 0.2), rgba(23, 21, 42, 0) 70%),
+    radial-gradient(70% 40% at 100% 100%, rgba(194, 69, 55, 0.16), rgba(23, 21, 42, 0) 70%),
+    var(--grund);
   color: var(--text);
-  font-family: "Fredoka", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: "Fredoka", ui-rounded, "Segoe UI", system-ui, sans-serif;
   font-weight: 600;
-  font-size: 1.125rem;
+  font-size: 18px;
   line-height: 1.6;
+  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 700;
+  line-height: 1.05;
+  margin: 0;
+}
+
+p {
+  margin: 0;
 }
 
 a {
-  color: var(--bluete);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 3px;
-}
-
-a:hover {
-  color: var(--text);
+  color: inherit;
 }
 
 a:focus-visible,
 .knopf:focus-visible {
   outline: 3px solid var(--text);
-  outline-offset: 3px;
-  border-radius: 6px;
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
+.innen {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 var(--rand);
 }
 
 .sprungmarke {
@@ -77,11 +126,12 @@ a:focus-visible,
 .sprungmarke:focus {
   left: var(--rand);
   top: 12px;
-  z-index: 10;
+  z-index: 40;
   background: var(--text);
   color: var(--grund);
   padding: 8px 14px;
-  border-radius: 8px;
+  border-radius: 10px;
+  font-weight: 700;
 }
 
 .unsichtbar {
@@ -96,17 +146,16 @@ a:focus-visible,
   border: 0;
 }
 
-.innen {
-  width: 100%;
-  max-width: 1040px;
-  margin: 0 auto;
-  padding: 0 var(--rand);
-}
-
-/* Kopfzeile */
+/* ---------- Kopfzeile ---------- */
 
 .kopf {
-  border-bottom: 1px solid var(--linie);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(23, 21, 42, 0.74);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(180, 176, 198, 0.1);
 }
 
 .kopf .innen {
@@ -114,300 +163,1393 @@ a:focus-visible,
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  min-height: 72px;
-  flex-wrap: wrap;
+  min-height: var(--kopf-hoehe);
 }
 
 .kopf-marke {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 10px;
-  color: var(--text);
   text-decoration: none;
   font-weight: 700;
-  font-size: 1.25rem;
-  letter-spacing: -0.015em;
+  font-size: 17px;
+  letter-spacing: 0.01em;
 }
 
 .kopf-marke svg {
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   flex: none;
 }
 
 .kopf nav ul {
   display: flex;
-  gap: 4px 22px;
+  align-items: center;
+  gap: clamp(6px, 2vw, 22px);
+  list-style: none;
   margin: 0;
   padding: 0;
-  list-style: none;
-  flex-wrap: wrap;
 }
 
 .kopf nav a {
-  color: var(--grau);
-  font-weight: 600;
+  display: inline-block;
+  padding: 6px 4px;
   text-decoration: none;
+  color: var(--grau);
+  font-size: 16px;
 }
 
 .kopf nav a:hover {
   color: var(--text);
 }
 
-/* Bühne mit Logo */
-
-.buehne {
-  position: relative;
-  overflow: hidden;
-  padding: clamp(56px, 10vw, 120px) 0 clamp(56px, 9vw, 104px);
-  background: radial-gradient(900px 560px at 50% 40%, var(--flaeche) 0%, var(--grund) 70%);
-}
-
-.deko {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.deko svg {
-  position: absolute;
-  opacity: 0.28;
-}
-
-.buehne .innen {
-  position: relative;
-  text-align: center;
-}
-
-/* Logo wie in den Markenregeln: Bildmarke links, Schriftzug in drei Zeilen,
-   Größen 26 : 132 : 26, Bildmarke 220 und Abstand 44 (bei 960 × 480).
-   Alle Maße hängen an der Schriftgröße von „Poppy“ (1em). */
-.logo {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.333em;
-  margin: 0 0 28px;
-  text-align: left;
-  font-size: clamp(3.4rem, 10.3vw, 6.4rem);
-  font-weight: 700;
-}
-
-.logo svg {
-  width: 1.667em;
-  height: auto;
-  flex: none;
-}
-
-.logo-schrift {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.logo-schrift .project,
-.logo-schrift .games {
-  font-size: 0.197em;
-  font-weight: 600;
-  letter-spacing: 0.34em;
-  line-height: 1.2;
-}
-
-.logo-schrift .project {
-  color: var(--bluete);
-}
-
-.logo-schrift .games {
-  color: var(--grau);
-}
-
-.logo-schrift .poppy {
-  font-size: 1em;
-  font-weight: 700;
-  letter-spacing: -0.015em;
-  line-height: 1.05;
+.kopf nav .menue-kontakt {
+  padding: 6px 16px;
+  border: 2px solid var(--bluete);
+  border-radius: 999px;
   color: var(--text);
 }
 
-.leitsatz {
-  margin: 0 0 12px;
-  font-size: clamp(1.5rem, 3.6vw, 2.1rem);
-  font-weight: 600;
-  line-height: 1.25;
-  color: var(--bluete);
+.kopf nav .menue-kontakt:hover {
+  background: var(--bluete);
+  color: var(--grund);
 }
 
-.vorstellung {
-  max-width: 34em;
-  margin: 0 auto 32px;
-  color: var(--grau);
+@media (max-width: 560px) {
+  .kopf-marke span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
 }
+
+/* ---------- Knöpfe und Verweise ---------- */
 
 .knoepfe {
   display: flex;
-  justify-content: center;
-  gap: 12px 16px;
   flex-wrap: wrap;
+  gap: 14px;
 }
 
 .knopf {
-  display: inline-block;
-  padding: 12px 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 12px 28px;
   border-radius: 999px;
-  font-weight: 600;
+  font-weight: 700;
+  font-size: 17px;
   text-decoration: none;
-  border: 2px solid var(--bluete);
+  border: 2px solid transparent;
+}
+
+.knopf:focus-visible {
+  border-radius: 999px;
 }
 
 .knopf-voll {
   background: var(--bluete);
   color: var(--grund);
+  box-shadow: 0 14px 34px -14px rgba(229, 67, 45, 0.75);
 }
 
 .knopf-voll:hover {
   background: var(--text);
-  border-color: var(--text);
-  color: var(--grund);
 }
 
 .knopf-rand {
+  border-color: rgba(180, 176, 198, 0.45);
   color: var(--text);
 }
 
 .knopf-rand:hover {
+  border-color: var(--bluete);
+}
+
+/* 19 px fett zählt als große Schrift: das Mohnrot bleibt so auch über der vorbeiziehenden Blüte lesbar */
+.mehr {
+  color: var(--bluete);
+  font-weight: 700;
+  font-size: 19px;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+.mehr:hover {
+  color: var(--text);
+}
+
+.knopf.mehr,
+.knopf.mehr:hover {
+  color: var(--grund);
+  font-size: 17px;
+  text-decoration: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .knopf,
+  .kopf nav a,
+  .mehr,
+  .kanal,
+  .kanal-symbol {
+    transition: background-color 0.25s, color 0.25s, border-color 0.25s, transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s;
+  }
+
+  .knopf:hover {
+    transform: translateY(-2px);
+  }
+}
+
+/* ---------- Erster Blick ---------- */
+
+.held {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: calc(100vh - var(--kopf-hoehe));
+  min-height: calc(100svh - var(--kopf-hoehe));
+  padding: clamp(32px, 6vh, 72px) 0 clamp(72px, 12vh, 120px);
+  overflow-x: clip;
+}
+
+.held-raster {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 64px);
+}
+
+.held-text {
+  position: relative;
+  z-index: 3;
+}
+
+/* Logo-Schriftzug wie in der Bildmarke: „PROJECT“ in Blütenfarbe, „Poppy“ groß, „GAMES“ grau,
+   Größen 26 : 132 : 26 */
+.logo {
+  --p: clamp(76px, 10.5vw, 164px);
+  margin: 0 0 clamp(18px, 3vh, 30px);
+}
+
+.logo-schrift {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.logo-schrift > span {
+  display: block;
+}
+
+.logo .project,
+.logo .games {
+  font-size: calc(var(--p) * 0.197);
+  letter-spacing: 0.34em;
+  line-height: 1.2;
+}
+
+.logo .project {
+  color: var(--bluete);
+}
+
+.logo .games {
+  color: var(--grau);
+}
+
+.logo .poppy {
+  font-size: var(--p);
+  letter-spacing: -0.015em;
+  line-height: 0.95;
+  margin: 0.02em 0 0.06em -0.04em;
+  background: linear-gradient(180deg, #FFFFFF 30%, #B4B0C6 135%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.leitsatz {
+  font-weight: 700;
+  font-size: clamp(24px, 2.6vw, 34px);
+  line-height: 1.2;
+  margin-bottom: 14px;
+}
+
+.vorstellung {
+  color: var(--grau);
+  max-width: 32em;
+  margin-bottom: 30px;
+}
+
+/* Platz der großen Blüte im ersten Blick */
+.bluete-platz {
+  position: relative;
+  aspect-ratio: 1 / 1;
+}
+
+.platz-held {
+  width: min(100%, 66vh, 600px);
+  justify-self: center;
+}
+
+/* Die Blüte selbst. Ohne Bewegung füllt sie ihren Platz. */
+.wanderbluete {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.bluete-schein {
+  position: absolute;
+  inset: -28%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(229, 67, 45, 0.4), rgba(229, 67, 45, 0.14) 55%, rgba(229, 67, 45, 0) 100%);
+  opacity: calc(0.55 + 0.45 * var(--auf, 1));
+  transform: scale(calc(0.8 + 0.25 * var(--auf, 1)));
+}
+
+.bluete-wiege {
+  position: absolute;
+  inset: 0;
+}
+
+.bluete-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.bl-kranz,
+.bl-geist,
+.bl-samen {
+  transform-box: view-box;
+  transform-origin: 100px 100px;
+}
+
+/* Blätter der Bildmarke: 18 Grad gedreht wie im Logo, beim Scrollen dreht sich der Kranz weiter.
+   Die Mitte mit dem Steuerkreuz dreht nie mit. */
+.bl-kranz {
+  transform: rotate(calc(-18deg + var(--dreh, 0deg) + var(--start-dreh, 0deg)));
+}
+
+.bl-geist {
+  transform: rotate(calc(27deg - var(--dreh, 0deg) * 0.6 - var(--start-dreh, 0deg) * 1.4)) scale(calc(0.7 + 0.32 * var(--auf, 1) * var(--start-auf, 1)));
+  opacity: calc(var(--auf, 1) * var(--start-auf, 1));
+  visibility: hidden;
+}
+
+.bl-samen {
+  transform: scale(calc(0.7 + 0.3 * var(--auf, 1) * var(--start-auf, 1)));
+}
+
+.bl-blatt {
+  --zu: calc((1 - var(--auf, 1) * var(--start-auf, 1)) * 42px);
+}
+
+.bl-l {
+  transform: translateX(var(--zu));
+}
+
+.bl-r {
+  transform: translateX(calc(var(--zu) * -1));
+}
+
+.bl-o {
+  transform: translateY(var(--zu));
+}
+
+.bl-u {
+  transform: translateY(calc(var(--zu) * -1));
+}
+
+/* Hinweis zum Weiterscrollen */
+.weiter {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(18px, 4vh, 36px);
+  z-index: 1;
+  width: 30px;
+  height: 48px;
+  margin-left: -15px;
+  border: 2px solid rgba(180, 176, 198, 0.55);
+  border-radius: 999px;
+}
+
+.weiter span {
+  position: absolute;
+  left: 50%;
+  top: 9px;
+  width: 6px;
+  height: 10px;
+  margin-left: -3px;
+  border-radius: 999px;
+  background: var(--bluete);
+}
+
+.weiter:hover {
   border-color: var(--text);
 }
 
-/* Abschnitte */
+@media (max-width: 899px) {
+  .held {
+    justify-content: flex-start;
+  }
 
-.abschnitt {
-  padding: clamp(48px, 8vw, 88px) 0;
-  border-top: 1px solid var(--linie);
+  .held-raster {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .platz-held {
+    order: -1;
+    width: min(68vw, 40vh, 340px);
+  }
+
+  .logo {
+    --p: clamp(64px, 19vw, 120px);
+  }
+
+  .weiter {
+    display: none;
+  }
 }
 
-.abschnitt h2 {
-  margin: 0 0 8px;
-  font-size: clamp(1.75rem, 4vw, 2.4rem);
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  line-height: 1.2;
-}
+/* ---------- Laufband ---------- */
 
-.abschnitt .einleitung {
-  margin: 0 0 32px;
-  color: var(--grau);
-  max-width: 38em;
-}
-
-.karten {
-  display: grid;
-  gap: 20px;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-}
-
-.karte {
+.band-rahmen {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 28px;
-  background: var(--flaeche);
-  border: 1px solid var(--linie);
-  border-radius: 20px;
+  align-items: flex-end;
+  padding-bottom: 6px;
 }
 
-.karte h3 {
-  margin: 0;
-  font-size: 1.6rem;
+.band {
+  width: 100%;
+  overflow: hidden;
+  border-top: 1px solid rgba(180, 176, 198, 0.12);
+  border-bottom: 1px solid rgba(180, 176, 198, 0.12);
+  background: rgba(29, 26, 43, 0.55);
+  padding: clamp(10px, 1.6vw, 18px) 0;
+}
+
+.band-lauf {
+  display: flex;
+  width: max-content;
+}
+
+.band-teil {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
   font-weight: 700;
+  font-size: clamp(44px, 7.5vw, 112px);
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: rgba(23, 21, 42, 0);
+  -webkit-text-stroke: 1.5px rgba(180, 176, 198, 0.55);
+}
+
+.band-voll {
+  color: var(--bluete);
+  -webkit-text-stroke: 0;
+}
+
+.band-teil svg {
+  width: 0.62em;
+  height: 0.62em;
+  margin: 0 0.4em;
+  flex: none;
+}
+
+/* Schalter „Bewegung anhalten“: nur sichtbar, wenn sich überhaupt etwas bewegen kann */
+.bewegung-schalter {
+  position: relative;
+  display: none;
+  align-items: center;
+  gap: 10px;
+  margin: 12px max(var(--rand), calc(50% - 620px + var(--rand))) 0 auto;
+  padding: 7px 16px 7px 12px;
+  border: 1px solid rgba(180, 176, 198, 0.3);
+  border-radius: 999px;
+  background: var(--grund);
+  color: var(--grau);
+  font-size: 14px;
+  line-height: 1.2;
+  cursor: pointer;
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .js .bewegung-schalter {
+    display: inline-flex;
+  }
+}
+
+.bewegung-schalter:hover {
+  color: var(--text);
+  border-color: var(--grau);
+}
+
+.bewegung-schalter input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.bewegung-schalter:has(input:focus-visible) {
+  outline: 3px solid var(--text);
+  outline-offset: 4px;
+}
+
+/* Kleiner Kippschalter: aus = Bewegung läuft, an (rot) = Bewegung angehalten.
+   Die Beschriftung bleibt immer „Bewegung anhalten“, der Zustand steckt im Schalter. */
+.schalter-zeichen {
+  position: relative;
+  flex: none;
+  width: 28px;
+  height: 16px;
+  border: 1.5px solid var(--grau);
+  border-radius: 999px;
+}
+
+.schalter-zeichen::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--grau);
+}
+
+.bewegung-schalter:has(input:checked) {
+  color: var(--text);
+  border-color: var(--bluete);
+}
+
+.bewegung-schalter:has(input:checked) .schalter-zeichen {
+  border-color: var(--bluete);
+  background: var(--bluete);
+}
+
+.bewegung-schalter:has(input:checked) .schalter-zeichen::after {
+  left: auto;
+  right: 2px;
+  background: var(--text);
+}
+
+@media (forced-colors: active) {
+  .schalter-zeichen {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+  }
+
+  .schalter-zeichen::after {
+    background: CanvasText;
+  }
+
+  .bewegung-schalter:has(input:checked) .schalter-zeichen {
+    background: Highlight;
+    border-color: Highlight;
+  }
+
+  .bewegung-schalter:has(input:checked) .schalter-zeichen::after {
+    background: HighlightText;
+  }
+}
+
+/* ---------- Abschnitte ---------- */
+
+.abschnitt {
+  position: relative;
+  padding: clamp(88px, 13vw, 170px) 0;
+  overflow: hidden;
+  overflow: clip;
+}
+
+.abschnitt + .abschnitt {
+  padding-top: clamp(40px, 6vw, 80px);
+}
+
+/* Riesiges Wort in Konturschrift hinter jedem Abschnitt, zieht beim Scrollen zur Seite */
+.riesenwort {
+  position: absolute;
+  z-index: 0;
+  top: clamp(36px, 7vw, 90px);
+  left: 50%;
+  translate: -50% 0;
+  font-weight: 700;
+  font-size: clamp(96px, 19vw, 300px);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: rgba(23, 21, 42, 0);
+  -webkit-text-stroke: 1.5px rgba(180, 176, 198, 0.11);
+  pointer-events: none;
+  user-select: none;
+}
+
+.abschnitt-raster {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: center;
+  gap: clamp(32px, 5vw, 88px);
+}
+
+.abschnitt-raster-rechts {
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+}
+
+.platz-spiele {
+  width: min(100%, 330px);
+  justify-self: center;
+}
+
+.platz-kanaele {
+  width: min(100%, 340px);
+  justify-self: center;
+}
+
+.abschnitt-kopf {
+  margin-bottom: clamp(28px, 4vw, 44px);
+}
+
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  color: var(--bluete);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.kicker-nr {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--bluete);
+  color: var(--grund);
+  letter-spacing: 0.06em;
+}
+
+h2 {
+  font-size: clamp(46px, 6.4vw, 92px);
+  letter-spacing: -0.01em;
+  margin-bottom: 14px;
+}
+
+.einleitung {
+  color: var(--grau);
+  font-size: clamp(18px, 1.6vw, 21px);
+  max-width: 34em;
+}
+
+/* Flächen: fast deckend, die Blüte schimmert beim Vorbeiziehen leicht durch.
+   Bewusst ohne Weichzeichner, damit das Scrollen auch auf schwachen Handys flüssig bleibt. */
+.feature,
+.kanal,
+.abschluss {
+  position: relative;
+  background: var(--glas);
+  border: 1px solid var(--glas-rand);
+  border-radius: 28px;
+}
+
+/* FlowLogic */
+.feature {
+  background: linear-gradient(160deg, rgba(29, 26, 43, 0.78), rgba(23, 21, 42, 0.68));
+  display: grid;
+  gap: clamp(32px, 4vw, 56px);
+  padding: clamp(28px, 4.5vw, 60px);
+  overflow: hidden;
+}
+
+.feature::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, rgba(240, 81, 58, 0), var(--bluete) 30%, var(--rot-dunkel) 70%, rgba(185, 58, 45, 0));
+}
+
+.feature-text {
+  position: relative;
+  z-index: 1;
+}
+
+.plakette {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 22px;
+  padding: 6px 14px 6px 8px;
+  border: 1px solid rgba(240, 81, 58, 0.5);
+  border-radius: 999px;
+  background: rgba(240, 81, 58, 0.1);
+  font-size: 15px;
   line-height: 1.2;
 }
 
-.karte p {
-  margin: 0;
+.plakette svg {
+  width: 22px;
+  height: 22px;
+}
+
+.feature-titel {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 1.8vw, 22px);
+  margin-bottom: 14px;
+}
+
+.bild-symbol {
+  flex: none;
+  width: clamp(64px, 7vw, 92px);
+  height: auto;
+  border-radius: 22%;
+  border: 1px solid rgba(180, 176, 198, 0.25);
+}
+
+.feature h3 {
+  font-size: clamp(44px, 5.4vw, 84px);
+  letter-spacing: -0.015em;
+  line-height: 0.95;
+  background: linear-gradient(180deg, #FFFFFF 35%, #B4B0C6 120%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.feature-art {
+  color: var(--bluete);
+  font-weight: 700;
+  font-size: clamp(19px, 1.7vw, 22px);
+  margin-bottom: 16px;
+}
+
+.feature-beschreibung {
   color: var(--grau);
+  max-width: 30em;
+  margin-bottom: 30px;
 }
 
-.karte .mehr {
-  margin-top: auto;
-  padding-top: 8px;
-  font-weight: 600;
+/* Bilder aus dem Spiel als kleine Collage: Büro hinten, Brett davor, Flo ganz vorn.
+   Die Bilder selbst bleiben unverändert (nur verkleinert, das Brett zugeschnitten). */
+.feature-bild {
+  position: relative;
+  margin: 0;
+  aspect-ratio: 4 / 3.15;
 }
 
-.hinweis {
-  align-self: flex-start;
-  padding: 2px 12px;
-  border-radius: 999px;
-  background: rgba(240, 81, 58, 0.16);
-  color: var(--text);
-  font-size: 0.9rem;
-  font-weight: 600;
+.feature-bild img {
+  position: absolute;
+  display: block;
+  height: auto;
+}
+
+.bild-spiel {
+  border-radius: 16px;
+  border: 1px solid rgba(180, 176, 198, 0.24);
+  box-shadow: 0 28px 60px -24px rgba(23, 21, 42, 1);
+}
+
+.bild-buero {
+  top: 2%;
+  right: 1%;
+  width: 84%;
+  rotate: 2deg;
+}
+
+.bild-brett {
+  left: 0;
+  bottom: 5%;
+  width: 62%;
+  rotate: -3deg;
+}
+
+.bild-figur {
+  right: -1%;
+  bottom: -2%;
+  width: 26%;
+}
+
+@media (min-width: 920px) {
+  .feature {
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+    align-items: center;
+  }
+}
+
+/* Kanäle */
+.kanaele {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 20px;
+}
+
+.kanal {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 26px 26px 28px;
+}
+
+.kanal-symbol {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 60px;
+  height: 60px;
+  border: 2px solid var(--bluete);
+  border-radius: 50%;
+  color: var(--bluete);
+}
+
+.kanal-symbol svg {
+  width: 30px;
+  height: 30px;
+}
+
+.kanal h3 {
+  font-size: 26px;
+  margin: 4px 0 4px;
+}
+
+.kanal p {
+  color: var(--grau);
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+
+/* die ganze Karte ist anklickbar */
+.kanal .mehr::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 28px;
+}
+
+.kanal:hover {
+  border-color: rgba(240, 81, 58, 0.55);
+  box-shadow: 0 24px 60px -28px rgba(229, 67, 45, 0.6);
+}
+
+.kanal:hover .kanal-symbol {
+  background: var(--bluete);
+  color: var(--grund);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kanal:hover {
+    transform: translateY(-4px);
+  }
+}
+
+/* Kontakt */
+.platz-kontakt {
+  width: clamp(150px, 20vw, 240px);
+  margin: 0 auto clamp(28px, 4vw, 44px);
+}
+
+.abschluss {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(28px, 5vw, 72px);
+  padding: clamp(28px, 5vw, 64px);
+}
+
+.abschluss .einleitung {
+  max-width: 24em;
 }
 
 .kontakt-liste {
   display: grid;
-  gap: 20px;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  margin: 0 0 24px;
+  gap: 26px;
+  align-content: center;
 }
 
-.kontakt-liste .wert {
-  font-size: 1.2rem;
-  font-weight: 600;
+.kontakt-weg {
+  padding-left: 18px;
+  border-left: 3px solid var(--bluete);
+}
+
+.kontakt-weg h3 {
+  font-size: 15px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--grau);
+  margin-bottom: 6px;
+}
+
+.kontakt-weg p {
+  color: var(--grau);
+  margin-bottom: 6px;
+}
+
+.kontakt-weg .wert {
+  font-weight: 700;
+  font-size: clamp(20px, 2.3vw, 28px);
+  line-height: 1.25;
+  text-decoration: underline;
+  text-decoration-color: var(--bluete);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
   overflow-wrap: anywhere;
 }
 
-.klein {
-  font-size: 0.95rem;
-  color: var(--grau);
+.kontakt-weg .wert:hover {
+  color: var(--bluete);
 }
 
-/* Fußzeile */
+.klein {
+  grid-column: 1 / -1;
+  color: var(--grau);
+  font-size: 15px;
+}
+
+.klein a {
+  color: var(--text);
+}
+
+@media (max-width: 899px) {
+  .abschnitt-raster,
+  .abschnitt-raster-rechts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Auf schmalen Bildschirmen sitzt die Blüte neben der Überschrift */
+  .platz-spiele,
+  .platz-kanaele {
+    position: absolute;
+    top: 0;
+    right: var(--rand);
+    width: clamp(84px, 22vw, 130px);
+  }
+
+  .abschnitt-kopf {
+    padding-right: clamp(96px, 25vw, 150px);
+  }
+
+  .abschluss {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bewegung-schalter {
+    margin-left: var(--rand);
+    margin-right: auto;
+  }
+}
+
+@media (max-width: 919px) {
+  .feature {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .feature-titel {
+    flex-wrap: wrap;
+  }
+
+  .feature h3 {
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Große Bildschirme: mehr Bühne für Logo und Blüte */
+@media (min-width: 1800px) {
+  .innen {
+    max-width: 1520px;
+  }
+
+  .bewegung-schalter {
+    margin-right: max(var(--rand), calc(50% - 760px + var(--rand)));
+  }
+
+  .logo {
+    --p: clamp(164px, 8.5vw, 210px);
+  }
+
+  .platz-held {
+    width: min(100%, 66vh, 720px);
+  }
+}
+
+/* nach Kontakt nur kurz bis zur Fußzeile, damit die Blüte am Seitenende nicht unter die Kopfzeile rutscht */
+.abschnitt-kontakt {
+  padding-bottom: clamp(48px, 6vw, 80px);
+}
+
+/* Ohne Bewegung zeigen die freien Plätze eine ruhige Blüte */
+.bluete-platz:not(.platz-held) {
+  background: url("../img/bildmarke.svg") center / contain no-repeat;
+}
+
+/* ---------- Fußzeile ---------- */
 
 .fuss {
-  border-top: 1px solid var(--linie);
-  padding: 28px 0 36px;
-  font-size: 0.95rem;
+  position: relative;
+  z-index: 2;
+  border-top: 1px solid rgba(180, 176, 198, 0.12);
+  padding: 30px 0 40px;
   color: var(--grau);
+  font-size: 15px;
 }
 
 .fuss .innen {
   display: flex;
-  justify-content: space-between;
-  gap: 12px 24px;
   flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
 }
 
-.fuss p {
-  margin: 0;
+.fuss-marke {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.fuss-marke svg {
+  width: 24px;
+  height: 24px;
 }
 
 .fuss ul {
   display: flex;
-  gap: 4px 20px;
+  gap: 22px;
+  list-style: none;
   margin: 0;
   padding: 0;
-  list-style: none;
-  flex-wrap: wrap;
-}
-
-.fuss a {
-  color: var(--grau);
 }
 
 .fuss a:hover {
   color: var(--text);
 }
 
-@media (max-width: 560px) {
-  .kopf .innen {
-    padding-top: 14px;
+/* ---------- Lose Blütenblätter ---------- */
+
+.flocken {
+  display: none;
+}
+
+/* ===================================================================================
+   Bewegung: nur, wenn das Skript läuft und das Gerät Bewegung erlaubt (Klasse „bewegt“)
+   =================================================================================== */
+
+/* Die Blüte löst sich von ihrem Platz und wandert. Sie liegt im Dokument und scrollt mit der Seite,
+   damit sie an ihren Plätzen ohne Nachlaufen stillsteht. Das Skript setzt --x, --y (Mitte, bezogen auf den Platz oben),
+   --s (Größe), --auf (wie weit offen), --flug (0 am Platz, 1 mitten im Flug) und --dreh. */
+.bewegt .wanderbluete {
+  position: absolute;
+  inset: auto;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  width: 640px;
+  height: 640px;
+  transform: translate3d(var(--x, 50vw), var(--y, 50vh), 0) translate(-50%, -50%) scale(var(--s, 0.5));
+  opacity: calc(1 - var(--weg, 0));
+  will-change: transform;
+}
+
+/* Bis 1099 px fliegt die Blüte hinter Text: dort blasst sie im Flug ab und die FlowLogic-Karte
+   deckt stärker, damit alles lesbar bleibt. Einspaltig gibt das Skript je Flug die Stärke vor
+   (--blass): im ersten Flug hinter freiem Text stark, danach hinter Karten schwächer. */
+@media (max-width: 1099px) {
+  .bewegt .wanderbluete {
+    opacity: calc((1 - var(--blass-breit, 0.85) * var(--flug, 0)) * (1 - var(--weg, 0)));
   }
 
-  .kopf nav {
-    width: 100%;
-    padding-bottom: 12px;
+  .feature {
+    background: var(--glas);
+  }
+}
+
+@media (max-width: 899px) {
+  .bewegt .wanderbluete {
+    opacity: calc((1 - var(--blass, 0.85) * var(--flug, 0)) * (1 - var(--weg, 0)));
+  }
+}
+
+.bewegt .bluete-platz:not(.platz-held) {
+  background: none;
+}
+
+/* Am Kontakt geht die wandernde Blüte hinter der Karte auf; ruhig bleibt die Bildmarke ganz */
+.bewegt .platz-kontakt {
+  margin-bottom: calc(clamp(150px, 20vw, 240px) * -0.25);
+}
+
+/* der äußere, durchscheinende Kranz gehört zur Bewegung; ruhig zeigt die Blüte genau die Bildmarke */
+.bewegt .bl-geist {
+  visibility: visible;
+}
+
+.bewegt .bluete-svg {
+  animation: aufbluehen 1.9s cubic-bezier(0.2, 0.8, 0.25, 1) 0.15s both;
+}
+
+.bewegt .bluete-wiege {
+  animation: wiegen 14s ease-in-out 2s infinite;
+}
+
+.bewegt .bluete-schein {
+  animation: leuchten 5s ease-in-out 2s infinite alternate;
+}
+
+@keyframes aufbluehen {
+  from {
+    --start-auf: 0.1;
+    --start-dreh: -150deg;
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  45% {
+    opacity: 1;
+  }
+  to {
+    --start-auf: 1;
+    --start-dreh: 0deg;
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes wiegen {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: translateY(-1.5%);
+  }
+  75% {
+    transform: translateY(1.5%);
+  }
+}
+
+@keyframes leuchten {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.75;
+  }
+}
+
+/* Schriftzug und Text kommen beim Laden nacheinander herein */
+.bewegt .logo-schrift > span,
+.bewegt .held-text > p,
+.bewegt .held-text > .knoepfe {
+  animation: herein 0.9s cubic-bezier(0.2, 0.75, 0.2, 1) both;
+}
+
+.bewegt .logo .project {
+  animation-delay: 0.1s;
+}
+
+.bewegt .logo .poppy {
+  animation-delay: 0.2s;
+}
+
+.bewegt .logo .games {
+  animation-delay: 0.3s;
+}
+
+.bewegt .held-text > .leitsatz {
+  animation-delay: 0.45s;
+}
+
+.bewegt .held-text > .vorstellung {
+  animation-delay: 0.55s;
+}
+
+.bewegt .held-text > .knoepfe {
+  animation-delay: 0.65s;
+}
+
+.ohne-auftritt .logo-schrift > span,
+.ohne-auftritt .held-text > p,
+.ohne-auftritt .held-text > .knoepfe,
+.ohne-auftritt .bluete-svg {
+  animation: none !important;
+}
+
+@keyframes herein {
+  from {
+    opacity: 0;
+    transform: translateY(36px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.bewegt .weiter span {
+  animation: rollen 1.8s ease-in-out infinite;
+}
+
+@keyframes rollen {
+  0% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  70% {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+}
+
+/* Abschnitte gleiten beim Scrollen herein */
+.bewegt .erscheint {
+  opacity: 0;
+  transform: translateY(48px) scale(0.98);
+  transition: opacity 0.9s cubic-bezier(0.2, 0.75, 0.2, 1), transform 0.9s cubic-bezier(0.2, 0.75, 0.2, 1);
+}
+
+.bewegt .erscheint.da {
+  opacity: 1;
+  transform: none;
+}
+
+.bewegt .kanal.erscheint:nth-child(2) {
+  transition-delay: 0.12s;
+}
+
+.bewegt .erscheint:focus-within {
+  opacity: 1;
+  transform: none;
+  transition: none !important;
+}
+
+.bewegt .kanal.erscheint.da:hover {
+  transform: translateY(-4px);
+}
+
+.bewegt .riesenwort,
+.bewegt .band-lauf,
+.bewegt [data-tiefe] {
+  will-change: transform;
+}
+
+/* „Bewegung anhalten“ stoppt auch weiches Scrollen und Hover-Bewegungen */
+html.js:not(.bewegt) {
+  scroll-behavior: auto;
+}
+
+.js:not(.bewegt) .knopf:hover,
+.js:not(.bewegt) .kanal:hover {
+  transform: none;
+}
+
+/* Lose Blütenblätter: das Skript schiebt sie beim Scrollen verschieden schnell nach oben */
+.bewegt .flocken {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.flocke {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--fg);
+  height: calc(var(--fg) * 1.35);
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: var(--bluete);
+  opacity: 0.55;
+  will-change: transform;
+}
+
+.flocke-hinten {
+  background: var(--bluete-tief);
+  opacity: 0.35;
+  filter: blur(1.5px);
+}
+
+.flocke-grau {
+  background: var(--grau);
+  opacity: 0.22;
+}
+
+/* ---------- Sicherheitsnetz für „weniger Bewegung“ ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---------- Druck ---------- */
+
+@media print {
+  .kopf,
+  .band-rahmen,
+  .flocken,
+  .weiter,
+  .riesenwort {
+    display: none !important;
   }
 
-  .deko svg:not(:nth-child(6)) {
-    display: none;
+  body {
+    background: #FFFFFF;
+    color: #17152A;
+  }
+
+  .wanderbluete {
+    position: absolute !important;
+    inset: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    transform: none !important;
+    opacity: 1 !important;
+    --auf: 1 !important;
+    --flug: 0 !important;
+    --dreh: 0deg !important;
+  }
+
+  .bluete-svg,
+  .bluete-wiege,
+  .bluete-schein {
+    animation: none !important;
+  }
+
+  .bl-geist,
+  .bluete-schein {
+    visibility: hidden !important;
+  }
+
+  .erscheint {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .bild-spiel,
+  .bild-figur {
+    transform: none !important;
+  }
+
+  .feature,
+  .kanal,
+  .abschluss {
+    background: none;
+    border-color: #B4B0C6;
+  }
+
+  .logo .poppy,
+  .feature h3 {
+    color: #17152A;
+    background: none;
+  }
+
+  html {
+    background: #FFFFFF;
+  }
+
+  .bluete-platz:not(.platz-held) {
+    display: none !important;
+  }
+
+  .platz-kontakt + .abschluss {
+    margin-top: 0;
+  }
+
+  .knopf-rand,
+  .klein a {
+    color: #17152A;
+  }
+
+  .logo .games,
+  .kontakt-weg h3 {
+    color: #5F5B6E;
+  }
+
+  .kanal,
+  .abschluss,
+  .feature-bild {
+    break-inside: avoid;
+  }
+
+  .abschnitt-kopf {
+    break-after: avoid;
+    break-inside: avoid;
+  }
+
+  .feature {
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+    align-items: center;
+    break-inside: avoid;
+  }
+
+  .bewegt .platz-kontakt {
+    margin-bottom: clamp(28px, 4vw, 44px);
+  }
+
+  /* helle Fassung der Marke auf weißem Grund */
+  .logo .project,
+  .feature-art,
+  .mehr:not(.knopf) {
+    color: #E5432D;
+  }
+
+  .kicker {
+    color: #B93A2D;
+  }
+
+  .logo .poppy {
+    color: #1D1A2B;
+  }
+
+  .kicker-nr {
+    background: none;
+    color: #17152A;
+  }
+
+  .bl-o,
+  .bl-u,
+  #bluete circle[fill="#F0513A"] {
+    fill: #E5432D;
+  }
+
+  .bl-l,
+  .bl-r,
+  #bluete circle[fill="#C24537"] {
+    fill: #B93A2D;
+  }
+
+  .einleitung,
+  .vorstellung,
+  .feature-beschreibung,
+  .kanal p,
+  .kontakt-weg p,
+  .klein,
+  .fuss {
+    color: #5F5B6E;
   }
 }

@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#17152A">
   <meta name="color-scheme" content="dark">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <link rel="canonical" href="https://coglabstudio.github.io/">
+  <link rel="canonical" href="https://www.projectpoppygames.de/">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" href="/assets/img/bildmarke.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/assets/img/app-icon-512x512.png">
@@ -17,15 +17,17 @@
   <meta property="og:site_name" content="Project Poppy Games">
   <meta property="og:title" content="Project Poppy Games">
   <meta property="og:description" content="Ein kleines Indie-Studio aus Deutschland. Das erste Spiel ist FlowLogic, ein Logik-Puzzle für Android.">
-  <meta property="og:url" content="https://coglabstudio.github.io/">
-  <meta property="og:image" content="https://coglabstudio.github.io/assets/img/logo-dunkel-1920x960.png">
+  <meta property="og:url" content="https://www.projectpoppygames.de/">
+  <meta property="og:image" content="https://www.projectpoppygames.de/assets/img/logo-dunkel-1920x960.png">
   <meta property="og:image:width" content="1920">
   <meta property="og:image:height" content="960">
   <meta property="og:image:alt" content="Logo von Project Poppy Games: Mohnblüte mit Steuerkreuz und Schriftzug">
   <link rel="preload" href="/assets/fonts/fredoka/fredoka-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/css/site.css">
+  <script src="/assets/js/bluete.js" defer></script>
 </head>
 <body>
+  <!-- Bildmarke, einmal definiert und für die kleinen Blüten per <use> eingesetzt -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <defs>
       <symbol id="bluete" viewBox="0 0 200 200">
@@ -40,6 +42,21 @@
     </defs>
   </svg>
 
+  <!-- Lose Blütenblätter im Hintergrund. Sie ziehen beim Scrollen in verschiedenen Tiefen vorbei.
+       Nur sichtbar, wenn sich die Seite bewegen darf. -->
+  <div class="flocken" aria-hidden="true">
+    <span class="flocke" style="--fx:8%;--fy:12%;--ft:.35;--fg:26px;--fd:20deg"></span>
+    <span class="flocke flocke-hinten" style="--fx:22%;--fy:68%;--ft:.6;--fg:18px;--fd:-40deg"></span>
+    <span class="flocke" style="--fx:37%;--fy:34%;--ft:.22;--fg:14px;--fd:70deg"></span>
+    <span class="flocke flocke-hinten" style="--fx:54%;--fy:88%;--ft:.5;--fg:34px;--fd:10deg"></span>
+    <span class="flocke" style="--fx:68%;--fy:22%;--ft:.75;--fg:20px;--fd:-15deg"></span>
+    <span class="flocke flocke-grau" style="--fx:81%;--fy:56%;--ft:.3;--fg:12px;--fd:45deg"></span>
+    <span class="flocke flocke-hinten" style="--fx:93%;--fy:8%;--ft:.45;--fg:28px;--fd:-60deg"></span>
+    <span class="flocke flocke-grau" style="--fx:14%;--fy:44%;--ft:.85;--fg:10px;--fd:30deg"></span>
+    <span class="flocke" style="--fx:46%;--fy:6%;--ft:.62;--fg:16px;--fd:-25deg"></span>
+    <span class="flocke flocke-grau" style="--fx:74%;--fy:78%;--ft:.18;--fg:12px;--fd:80deg"></span>
+  </div>
+
   <a class="sprungmarke" href="#inhalt">Zum Inhalt springen</a>
 
   <header class="kopf">
@@ -52,101 +69,187 @@
         <ul>
           <li><a href="#spiele">Spiele</a></li>
           <li><a href="#kanaele">Kanäle</a></li>
-          <li><a href="#kontakt">Kontakt</a></li>
+          <li><a class="menue-kontakt" href="#kontakt">Kontakt</a></li>
         </ul>
       </nav>
     </div>
   </header>
 
   <main id="inhalt">
-    <section class="buehne" aria-labelledby="titel">
-      <div class="deko" aria-hidden="true">
-        <svg style="width:150px;height:150px;left:4%;top:12%;transform:rotate(14deg)"><use href="#bluete"/></svg>
-        <svg style="width:96px;height:96px;right:8%;top:10%;transform:rotate(-22deg)"><use href="#bluete"/></svg>
-        <svg style="width:180px;height:180px;right:-40px;bottom:6%;transform:rotate(31deg)"><use href="#bluete"/></svg>
-        <svg style="width:70px;height:70px;left:18%;bottom:10%;transform:rotate(48deg)"><use href="#bluete"/></svg>
-        <svg style="width:56px;height:56px;left:46%;top:5%;transform:rotate(-8deg)"><use href="#bluete"/></svg>
-        <svg style="width:120px;height:120px;left:-36px;bottom:-30px;transform:rotate(-35deg)"><use href="#bluete"/></svg>
-      </div>
-      <div class="innen">
-        <h1 class="logo" id="titel">
-          <svg viewBox="0 0 200 200" aria-hidden="true" focusable="false"><use href="#bluete"/></svg>
-          <span class="logo-schrift" aria-hidden="true">
-            <span class="project">PROJECT</span>
-            <span class="poppy">Poppy</span>
-            <span class="games">GAMES</span>
-          </span>
-          <span class="unsichtbar">Project Poppy Games</span>
-        </h1>
-        <p class="leitsatz">Spiele, die du lieben wirst.</p>
-        <p class="vorstellung">Project Poppy Games ist ein kleines Indie-Studio aus Deutschland. Hier entstehen Spiele zum Knobeln, liebevoll gestaltet und mit Herz gemacht.</p>
-        <div class="knoepfe">
-          <a class="knopf knopf-voll" href="#spiele">Unsere Spiele</a>
-          <a class="knopf knopf-rand" href="#kontakt">Kontakt</a>
-        </div>
-      </div>
-    </section>
-
-    <section class="abschnitt" id="spiele" aria-labelledby="spiele-titel">
-      <div class="innen">
-        <h2 id="spiele-titel">Spiele</h2>
-        <p class="einleitung">Das erste Spiel von Project Poppy Games ist FlowLogic.</p>
-        <div class="karten">
-          <article class="karte">
-            <span class="hinweis">Bald bei Google Play</span>
-            <h3>FlowLogic</h3>
-            <p>Ein Logik-Puzzle für Android. Du baust Workflows aus Bedingungen, Schleifen und Zählern und sortierst damit das Büro von Roboter Flo.</p>
-            <a class="mehr" href="https://coglabstudio.github.io/flowlogic/">Mehr zu FlowLogic</a>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="abschnitt" id="kanaele" aria-labelledby="kanaele-titel">
-      <div class="innen">
-        <h2 id="kanaele-titel">Kanäle</h2>
-        <p class="einleitung">Trailer und Neuigkeiten zu unseren Spielen.</p>
-        <div class="karten">
-          <article class="karte">
-            <h3>YouTube</h3>
-            <p>@ProjectPoppyGames</p>
-            <a class="mehr" href="https://www.youtube.com/@ProjectPoppyGames">Zum YouTube-Kanal</a>
-          </article>
-          <article class="karte">
-            <h3>Instagram</h3>
-            <p>@projectpoppygames</p>
-            <a class="mehr" href="https://www.instagram.com/projectpoppygames/">Zu Instagram</a>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="abschnitt" id="kontakt" aria-labelledby="kontakt-titel">
-      <div class="innen">
-        <h2 id="kontakt-titel">Kontakt</h2>
-        <p class="einleitung">Fragen, Ideen oder Feedback? Schreib uns. Wir antworten persönlich per E-Mail.</p>
-        <div class="kontakt-liste">
-          <div class="karte">
-            <h3>E-Mail</h3>
-            <a class="wert" href="mailto:projectpoppygames@gmail.com">projectpoppygames@gmail.com</a>
-          </div>
-          <div class="karte">
-            <h3>Kontaktformular</h3>
-            <p>Das Formular läuft über Microsoft Forms.</p>
-            <a class="mehr" href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAMAANCKvOVUQTlQSFpYVUYyWFJFSElOS01RWTVTMk80MC4u">Zum Kontaktformular</a>
+    <section class="held" aria-labelledby="titel">
+      <div class="innen held-raster">
+        <div class="held-text">
+          <h1 class="logo" id="titel">
+            <span class="logo-schrift" aria-hidden="true">
+              <span class="project">PROJECT</span>
+              <span class="poppy">Poppy</span>
+              <span class="games">GAMES</span>
+            </span>
+            <span class="unsichtbar">Project Poppy Games</span>
+          </h1>
+          <p class="leitsatz">Spiele, die du lieben wirst.</p>
+          <p class="vorstellung">Project Poppy Games ist ein kleines Indie-Studio aus Deutschland. Hier entstehen Spiele zum Knobeln, liebevoll gestaltet und mit Herz gemacht.</p>
+          <div class="knoepfe">
+            <a class="knopf knopf-voll" href="#spiele">Unsere Spiele</a>
+            <a class="knopf knopf-rand" href="#kontakt">Kontakt</a>
           </div>
         </div>
-        <p class="klein">Was mit deinen Angaben passiert, steht in der <a href="https://coglabstudio.github.io/flowlogic/datenschutz">Datenschutzerklärung</a>.</p>
+
+        <!-- Die große Mohnblüte. Ohne Bewegung steht sie hier. Mit Bewegung löst sie sich beim
+             Scrollen und wandert von Platz zu Platz (Elemente mit der Klasse bluete-platz). -->
+        <div class="bluete-platz platz-held" aria-hidden="true" data-auf="1">
+          <div class="wanderbluete">
+            <span class="bluete-schein"></span>
+            <div class="bluete-wiege">
+              <svg class="bluete-svg" viewBox="0 0 200 200" focusable="false">
+                <!-- äußerer Kranz: vier große, durchscheinende Blätter, dreht gegenläufig -->
+                <g class="bl-geist">
+                  <circle cx="100" cy="34" r="40" fill="#F0513A" fill-opacity=".16"/>
+                  <circle cx="166" cy="100" r="40" fill="#C24537" fill-opacity=".2"/>
+                  <circle cx="100" cy="166" r="40" fill="#F0513A" fill-opacity=".16"/>
+                  <circle cx="34" cy="100" r="40" fill="#C24537" fill-opacity=".2"/>
+                </g>
+                <!-- die Blüte der Bildmarke, Blätter einzeln beweglich -->
+                <g class="bl-kranz">
+                  <circle class="bl-blatt bl-l" cx="58" cy="100" r="46" fill="#C24537"/>
+                  <circle class="bl-blatt bl-r" cx="142" cy="100" r="46" fill="#C24537"/>
+                  <circle class="bl-blatt bl-o" cx="100" cy="58" r="46" fill="#F0513A"/>
+                  <circle class="bl-blatt bl-u" cx="100" cy="142" r="46" fill="#F0513A"/>
+                  <g class="bl-samen">
+                    <circle cx="138" cy="100" r="4" fill="#1D1A2B"/><circle cx="126.9" cy="126.9" r="4" fill="#1D1A2B"/><circle cx="100" cy="138" r="4" fill="#1D1A2B"/><circle cx="73.1" cy="126.9" r="4" fill="#1D1A2B"/><circle cx="62" cy="100" r="4" fill="#1D1A2B"/><circle cx="73.1" cy="73.1" r="4" fill="#1D1A2B"/><circle cx="100" cy="62" r="4" fill="#1D1A2B"/><circle cx="126.9" cy="73.1" r="4" fill="#1D1A2B"/>
+                  </g>
+                </g>
+                <!-- Mitte mit Steuerkreuz: dreht nie mit, bleibt immer ein „+“ -->
+                <g class="bl-mitte" transform="rotate(-18 100 100)">
+                  <circle cx="100" cy="100" r="30" fill="#1D1A2B"/>
+                  <rect x="94" y="83" width="12" height="34" rx="3" fill="#FFFFFF"/><rect x="83" y="94" width="34" height="12" rx="3" fill="#FFFFFF"/>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a class="weiter" href="#spiele" aria-label="Weiter zu den Spielen"><span aria-hidden="true"></span></a>
+    </section>
+
+    <!-- Laufband: der Studioname in großer Konturschrift, zieht beim Scrollen zur Seite -->
+    <div class="band-rahmen">
+      <div class="band" aria-hidden="true">
+        <div class="band-lauf">
+          <span class="band-teil">PROJECT<svg viewBox="0 0 200 200" focusable="false"><use href="#bluete"/></svg><span class="band-voll">POPPY</span><svg viewBox="0 0 200 200" focusable="false"><use href="#bluete"/></svg>GAMES<svg viewBox="0 0 200 200" focusable="false"><use href="#bluete"/></svg></span>
+          <span class="band-teil">PROJECT<svg viewBox="0 0 200 200" focusable="false"><use href="#bluete"/></svg><span class="band-voll">POPPY</span><svg viewBox="0 0 200 200" focusable="false"><use href="#bluete"/></svg>GAMES<svg viewBox="0 0 200 200" focusable="false"><use href="#bluete"/></svg></span>
+          <span class="band-teil">PROJECT<svg viewBox="0 0 200 200" focusable="false"><use href="#bluete"/></svg><span class="band-voll">POPPY</span><svg viewBox="0 0 200 200" focusable="false"><use href="#bluete"/></svg>GAMES<svg viewBox="0 0 200 200" focusable="false"><use href="#bluete"/></svg></span>
+        </div>
+      </div>
+      <label class="bewegung-schalter" for="bewegung-aus">
+        <input type="checkbox" id="bewegung-aus">
+        <span class="schalter-zeichen" aria-hidden="true"></span>
+        <span class="schalter-text">Bewegung anhalten</span>
+      </label>
+    </div>
+
+    <section class="abschnitt abschnitt-spiele" id="spiele" aria-labelledby="spiele-titel">
+      <span class="riesenwort" aria-hidden="true" data-zug="-0.35">SPIELE</span>
+      <div class="innen">
+        <div class="abschnitt-raster">
+          <div class="bluete-platz platz-spiele" aria-hidden="true" data-auf="0.92"></div>
+          <div class="abschnitt-kopf erscheint">
+            <p class="kicker"><span class="kicker-nr" aria-hidden="true">01</span> Zum Knobeln</p>
+            <h2 id="spiele-titel">Spiele</h2>
+            <p class="einleitung">Das erste Spiel von Project Poppy Games ist FlowLogic.</p>
+          </div>
+        </div>
+
+        <article class="feature erscheint" aria-labelledby="flowlogic-titel">
+          <div class="feature-text">
+            <p class="plakette"><svg viewBox="0 0 200 200" aria-hidden="true" focusable="false"><use href="#bluete"/></svg>Bald bei Google Play</p>
+            <div class="feature-titel">
+              <img class="bild-symbol" src="/assets/img/spiel-symbol.png" width="256" height="256" alt="App-Symbol von FlowLogic" decoding="async">
+              <h3 id="flowlogic-titel">FlowLogic</h3>
+            </div>
+            <p class="feature-art">Logik-Puzzle für Android</p>
+            <p class="feature-beschreibung">Du baust Workflows aus Bedingungen, Schleifen und Zählern und sortierst damit das Büro von Roboter Flo.</p>
+            <a class="knopf knopf-voll mehr" href="https://www.projectpoppygames.de/flowlogic/">Mehr zu FlowLogic</a>
+          </div>
+          <!-- Bilder aus FlowLogic (App 1.4, geliefert vom Spielprojekt am 08.12.2026, nur verkleinert
+               und beim Brett zugeschnitten). Beim Scrollen verschieben sich die Ebenen leicht gegeneinander. -->
+          <figure class="feature-bild">
+            <img class="bild-spiel bild-buero" src="/assets/img/spiel-buero.png" width="1280" height="720" alt="Spielbild aus FlowLogic: Roboter Flo in seinem eingerichteten Büro mit Schreibtisch, Aquarium und Bücherregal" loading="lazy" decoding="async" data-tiefe="-0.06">
+            <img class="bild-spiel bild-brett" src="/assets/img/spiel-brett.png" width="1320" height="660" alt="Spielbild aus FlowLogic: Ein Workflow prüft, ob der Wert eines Pakets größer als 6 ist, färbt es rot und legt es im Ordner Prüfung ab" loading="lazy" decoding="async" data-tiefe="0.05">
+            <img class="bild-figur" src="/assets/img/spiel-flo.png" width="432" height="572" alt="" loading="lazy" decoding="async" data-tiefe="0.12">
+          </figure>
+        </article>
+      </div>
+    </section>
+
+    <section class="abschnitt abschnitt-kanaele" id="kanaele" aria-labelledby="kanaele-titel">
+      <span class="riesenwort" aria-hidden="true" data-zug="0.35">KANÄLE</span>
+      <div class="innen abschnitt-raster abschnitt-raster-rechts">
+        <div class="abschnitt-inhalt">
+          <div class="abschnitt-kopf erscheint">
+            <p class="kicker"><span class="kicker-nr" aria-hidden="true">02</span> Zum Zuschauen</p>
+            <h2 id="kanaele-titel">Kanäle</h2>
+            <p class="einleitung">Trailer und Neuigkeiten zu unseren Spielen.</p>
+          </div>
+          <div class="kanaele">
+            <article class="kanal erscheint">
+              <span class="kanal-symbol" aria-hidden="true">
+                <svg viewBox="0 0 48 48" focusable="false"><path d="M18 13.5 L35 24 L18 34.5 Z" fill="currentColor" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/></svg>
+              </span>
+              <div class="kanal-text">
+                <h3>YouTube</h3>
+                <p>@ProjectPoppyGames</p>
+                <a class="mehr" href="https://www.youtube.com/@ProjectPoppyGames">Zum YouTube-Kanal</a>
+              </div>
+            </article>
+            <article class="kanal erscheint">
+              <span class="kanal-symbol" aria-hidden="true">
+                <svg viewBox="0 0 48 48" focusable="false"><path d="M17 13 L19.5 9.5 H28.5 L31 13" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/><rect x="6.5" y="13" width="35" height="25" rx="7" fill="none" stroke="currentColor" stroke-width="3.2"/><circle cx="24" cy="25.5" r="7" fill="none" stroke="currentColor" stroke-width="3.2"/><circle cx="35" cy="19" r="2" fill="currentColor"/></svg>
+              </span>
+              <div class="kanal-text">
+                <h3>Instagram</h3>
+                <p>@projectpoppygames</p>
+                <a class="mehr" href="https://www.instagram.com/projectpoppygames/">Zu Instagram</a>
+              </div>
+            </article>
+          </div>
+        </div>
+        <div class="bluete-platz platz-kanaele" aria-hidden="true" data-auf="0.95"></div>
+      </div>
+    </section>
+
+    <section class="abschnitt abschnitt-kontakt" id="kontakt" aria-labelledby="kontakt-titel">
+      <div class="innen">
+        <div class="bluete-platz platz-kontakt" aria-hidden="true" data-auf="1.06"></div>
+        <div class="abschluss erscheint">
+          <div class="abschluss-kopf">
+            <p class="kicker"><span class="kicker-nr" aria-hidden="true">03</span> Zum Austausch</p>
+            <h2 id="kontakt-titel">Kontakt</h2>
+            <p class="einleitung">Fragen, Ideen oder Feedback? Schreib uns. Wir antworten persönlich per E-Mail.</p>
+          </div>
+          <div class="kontakt-liste">
+            <div class="kontakt-weg">
+              <h3>E-Mail</h3>
+              <a class="wert" href="mailto:projectpoppygames@gmail.com">projectpoppygames@<wbr>gmail.com</a>
+            </div>
+            <div class="kontakt-weg">
+              <h3>Kontaktformular</h3>
+              <p>Das Formular läuft über Microsoft Forms.</p>
+              <a class="mehr" href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAMAANCKvOVUQTlQSFpYVUYyWFJFSElOS01RWTVTMk80MC4u">Zum Kontaktformular</a>
+            </div>
+          </div>
+          <p class="klein">Was mit deinen Angaben passiert, steht in der <a href="https://www.projectpoppygames.de/flowlogic/datenschutz">Datenschutzerklärung</a>.</p>
+        </div>
       </div>
     </section>
   </main>
 
   <footer class="fuss">
     <div class="innen">
-      <p>© 2026 Project Poppy Games</p>
+      <p class="fuss-marke"><svg viewBox="0 0 200 200" aria-hidden="true" focusable="false"><use href="#bluete"/></svg>© 2026 Project Poppy Games</p>
       <ul>
-        <li><a href="https://coglabstudio.github.io/flowlogic/impressum">Impressum</a></li>
-        <li><a href="https://coglabstudio.github.io/flowlogic/datenschutz">Datenschutz</a></li>
+        <li><a href="https://www.projectpoppygames.de/flowlogic/impressum">Impressum</a></li>
+        <li><a href="https://www.projectpoppygames.de/flowlogic/datenschutz">Datenschutz</a></li>
       </ul>
     </div>
   </footer>
