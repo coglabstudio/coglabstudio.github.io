@@ -15,6 +15,7 @@ Studio-Seite von **Project Poppy Games** unter https://www.projectpoppygames.de/
 | `assets/img/` | Bildmarke (SVG), App-Icon und Logo für Vorschaubilder, Bilder aus FlowLogic (`spiel-*.png`, geliefert vom Spielprojekt) |
 | `favicon.ico` | Symbol für den Browser-Tab, aus dem App-Icon |
 | `app-ads.txt` | Verkäuferangabe für AdMob, genau eine Zeile |
+| `google0bef067793634695.html` | Nachweis für die Google Search Console. Nie löschen oder ändern, sonst verliert das Studio dort den Zugriff |
 | `CNAME` | Eigene Domain `www.projectpoppygames.de`. Nie löschen oder ändern, sonst sind alle Adressen unter der Domain weg, auch die der Spielseiten |
 | `.nojekyll` | GitHub Pages liefert die Dateien unverändert aus |
 
