@@ -7,6 +7,10 @@
    - lose Blütenblätter ziehen in verschiedenen Tiefen vorbei;
    - Laufband und Riesenwörter ziehen zur Seite, die Spielbilder verschieben sich leicht;
    - Abschnitte gleiten beim ersten Erscheinen herein.
+   Wo der Browser es kann (Scroll-Zeitleiste), rechnet das Skript die Bahnen einmal aus und
+   übergibt sie dem Browser. Der bewegt dann alles im selben Takt wie das Scrollen, auch wenn
+   die Seite gerade beschäftigt ist; so zittert nichts, auch nicht mit Touchpad. Sonst schiebt
+   das Skript bei jedem Bild nach.
    Bei „weniger Bewegung“ im Gerät oder mit dem Schalter „Bewegung anhalten“ steht alles still
    und die Blüte bleibt oben auf der Seite. */
 (function () {
@@ -30,6 +34,9 @@
 
   var schalter = document.getElementById('bewegung-aus');
   var ruhigWunsch = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  /* dieselben Grenzen wie in site.css: dort blasst die Blüte im Flug ab */
+  var bisMittel = window.matchMedia ? window.matchMedia('(max-width: 1099px)') : { matches: false };
+  var bisSchmal = window.matchMedia ? window.matchMedia('(max-width: 899px)') : { matches: false };
   var flocken = [].slice.call(document.querySelectorAll('.flocke'));
   var woerter = [].slice.call(document.querySelectorAll('[data-zug]'));
   var ebenen = [].slice.call(document.querySelectorAll('[data-tiefe]'));
@@ -45,10 +52,18 @@
   var oben = 0;           /* scroll-padding-top: so weit unter der Fensterkante landen Menü-Anker */
   var basisX = 0, basisY = 0;
   var vw = 0;
+  var maxScroll = 0;
   var bandBreite = 0;
   var geplant = false;
   var bewegt = false;
   var beobachter = null;
+
+  /* Bahnen über die Scroll-Zeitleiste des Browsers */
+  var zeitleisteDa = typeof window.ScrollTimeline === 'function' && typeof Element.prototype.animate === 'function';
+  var bahnen = [];        /* laufende Animationen */
+  var bahnAktiv = false;  /* true: der Browser bewegt Blüte, Blätter, Band, Wörter und Bilder */
+  var bahnKennung = '';   /* Maße, für die die Bahnen gelten; gleich geblieben heißt: nichts neu bauen */
+  var messenGeplant = false;
 
   function darfBewegen() {
     return !ruhigWunsch.matches && !(schalter && schalter.checked);
@@ -67,11 +82,18 @@
     return t * t * (3 - 2 * t);
   }
 
+  /* Mitte eines Elements im Dokument, ohne Verschiebungen durch Übergänge (die Karte gleitet herein) */
+  function dokMitte(el) {
+    var y = el.offsetHeight / 2;
+    for (var e = el; e; e = e.offsetParent) y += e.offsetTop;
+    return y;
+  }
+
   function messen() {
     var sy = scrollY();
     vh = document.documentElement.clientHeight; /* fest, auch wenn die Adressleiste ein- und ausfährt */
     vw = document.documentElement.clientWidth;
-    var maxScroll = Math.max(0, document.documentElement.scrollHeight - vh);
+    maxScroll = Math.max(0, document.documentElement.scrollHeight - vh);
     oben = parseFloat(getComputedStyle(html).scrollPaddingTop) || 0;
 
     anker = plaetze.map(function (p) {
@@ -113,8 +135,7 @@
     });
 
     ebenenDaten = ebenen.map(function (e) {
-      var r = e.parentElement.getBoundingClientRect();
-      return { el: e, mitte: r.top + sy + r.height / 2, f: parseFloat(e.getAttribute('data-tiefe')) || 0 };
+      return { el: e, mitte: dokMitte(e.parentElement), f: parseFloat(e.getAttribute('data-tiefe')) || 0 };
     });
 
     flockenDaten = flocken.map(function (f) {
@@ -135,11 +156,9 @@
     basisY = bezug.top + sy;
   }
 
-  function zeichnen() {
-    geplant = false;
-    if (!bewegt) return;
-    var sy = scrollY();
+  /* ---------- Wo steht was bei Scrollstand sy? (reine Rechnung, ändert nichts) ---------- */
 
+  function bluetenLage(sy) {
     /* zwischen welchen beiden Plätzen sind wir? */
     var i = 0;
     while (i < anker.length - 1 && sy >= anker[i + 1].s) i++;
@@ -147,10 +166,13 @@
     var b = anker[Math.min(i + 1, anker.length - 1)];
     var u = 0;
     var bleibenA = 0;
+    /* Abstand, auf dem die Blüte vor der Kopfzeile sanft abbremst (statt anzustoßen) */
+    var polster = i > 0 ? Math.max(16, Math.min(a.d * 0.25, 60)) : 0;
     if (b !== a && sy > a.s) {
       var weg = b.s - a.s;
-      /* so lange bleibt sie an ihrem Platz; beim Abflug nur so lange, bis der Platz die Kopfzeile erreicht */
-      bleibenA = Math.min(weg * 0.2, vh * 0.18, Math.max(0, a.top - a.s - oben));
+      /* so lange bleibt sie an ihrem Platz; beim Abflug nur so lange, bis der Platz kurz vor der
+         Kopfzeile steht (dann bleibt Raum zum sanften Abbremsen) */
+      bleibenA = Math.min(weg * 0.2, vh * 0.18, Math.max(0, a.top - a.s - oben - polster));
       var bleibenB = Math.min(weg * 0.2, vh * 0.18);
       u = glatt(begrenzen((sy - a.s - bleibenA) / Math.max(1, weg - bleibenA - bleibenB), 0, 1));
     }
@@ -161,55 +183,263 @@
        halbe Blüte unter ihr (im ersten Flug liegt die Blüte ohnehin tiefer, dort zieht Text über sie) */
     var yFenster = a.y + (b.y - a.y) * u - sy;
     if (i > 0 && u > 0 && u < 1) {
-      /* nie tiefer drücken, als die Blüte beim Abflug stand (niedrige Fenster) */
-      var boden2 = Math.min(oben, a.top - a.s - bleibenA) + d / 2;
-      if (yFenster < boden2) yFenster = boden2;
+      /* nie tiefer drücken als ein Polster über der Lage beim Abflug (niedrige Fenster) */
+      var boden2 = Math.min(oben, a.top - a.s - bleibenA - polster) + d / 2;
+      /* weich begrenzen: ab einem Polster über dem Boden bremst die Blüte stetig ab und berührt
+         ihn nie; so gibt es keinen Knick in der Bewegung */
+      var ueber = yFenster - boden2;
+      if (ueber < polster) yFenster = boden2 + polster * Math.exp((ueber - polster) / polster);
     }
-    var y = yFenster + sy - basisY;
-    var auf = (a.auf + (b.auf - a.auf) * u) * (1 - 0.32 * flug);
-
-    var st = bluete.style;
-    st.setProperty('--x', x.toFixed(1) + 'px');
-    st.setProperty('--y', y.toFixed(1) + 'px');
-    st.setProperty('--s', (d / GRUNDGROESSE).toFixed(4));
-    st.setProperty('--auf', auf.toFixed(3));
-    st.setProperty('--flug', flug.toFixed(3));
-    /* Auf schmalen Bildschirmen zieht die Blüte im ersten Flug hinter freiem Text vorbei und blasst
-       dort stark ab; danach fliegt sie hinter Karten, deren Fläche den Text schützt. */
-    st.setProperty('--blass', i === 0 ? '0.85' : '0.5');
-    /* 900 bis 1099 px: nur im Flug Spiele → Kanäle liegt Text über der Blüte */
-    st.setProperty('--blass-breit', i === 1 ? '0.85' : '0');
     /* nach dem letzten Platz unter der Kopfzeile ausblenden statt zerschneiden */
     var unterKopf = (i === anker.length - 1) ? (oben - 12 - (yFenster - d / 2)) / d : 0;
-    st.setProperty('--weg', begrenzen((unterKopf - 0.25) / 0.25, 0, 1).toFixed(3));
+    return {
+      i: i,
+      x: x,
+      y: yFenster + sy - basisY,
+      s: d / GRUNDGROESSE,
+      auf: (a.auf + (b.auf - a.auf) * u) * (1 - 0.32 * flug),
+      flug: flug,
+      /* Auf schmalen Bildschirmen zieht die Blüte im ersten Flug hinter freiem Text vorbei und blasst
+         dort stark ab; danach fliegt sie hinter Karten, deren Fläche den Text schützt. */
+      blass: i === 0 ? 0.85 : 0.5,
+      /* 900 bis 1099 px: nur im Flug Spiele → Kanäle liegt Text über der Blüte */
+      blassBreit: i === 1 ? 0.85 : 0,
+      weg: begrenzen((unterKopf - 0.25) / 0.25, 0, 1)
+    };
+  }
+
+  /* dieselbe Rechnung wie die Deckkraft-Regeln in site.css */
+  function bluetenDeckkraft(l) {
+    var bleibt = 1 - l.weg;
+    if (bisSchmal.matches) return (1 - l.blass * l.flug) * bleibt;
+    if (bisMittel.matches) return (1 - l.blassBreit * l.flug) * bleibt;
+    return bleibt;
+  }
+
+  function flockenLage(f, k, sy) {
+    var spanne = vh + 160;
+    return {
+      x: f.x * vw + Math.sin((sy * f.t + k * 300) / 260) * 24,
+      y: ((f.y * spanne - sy * f.t) % spanne + spanne) % spanne - 80,
+      r: f.d + sy * f.t * 0.35
+    };
+  }
+
+  function wortVersatz(wd, sy) {
+    return (wd.mitte - (sy + vh / 2)) * wd.f;
+  }
+
+  /* Bilder in der FlowLogic-Karte: leichte Tiefe, höchstens 48 px */
+  function ebenenVersatz(ed, sy) {
+    return begrenzen((ed.mitte - (sy + vh / 2)) * ed.f, -48, 48);
+  }
+
+  function bandVersatz(sy) {
+    return (sy * BAND_TEMPO) % bandBreite;
+  }
+
+  /* ---------- Bild für Bild nachschieben (wenn der Browser keine Scroll-Zeitleiste kennt) ---------- */
+
+  function zeichnen() {
+    geplant = false;
+    if (!bewegt) return;
+    var sy = scrollY();
+    var st = bluete.style;
+    var l = bluetenLage(sy);
+
+    /* Diese beiden ändern nur das Innere der Blüte; sie laufen immer über das Skript */
+    st.setProperty('--auf', l.auf.toFixed(3));
     st.setProperty('--dreh', (sy * DREHUNG).toFixed(2) + 'deg');
+    if (bahnAktiv) return;
+
+    st.setProperty('--x', l.x.toFixed(1) + 'px');
+    st.setProperty('--y', l.y.toFixed(1) + 'px');
+    st.setProperty('--s', l.s.toFixed(4));
+    st.setProperty('--flug', l.flug.toFixed(3));
+    st.setProperty('--blass', String(l.blass));
+    st.setProperty('--blass-breit', String(l.blassBreit));
+    st.setProperty('--weg', l.weg.toFixed(3));
 
     /* lose Blätter: je größer t, desto näher und schneller */
-    var spanne = vh + 160;
     for (var k = 0; k < flockenDaten.length; k++) {
-      var f = flockenDaten[k];
-      var fy = ((f.y * spanne - sy * f.t) % spanne + spanne) % spanne - 80;
-      var fx = f.x * vw + Math.sin((sy * f.t + k * 300) / 260) * 24;
-      f.el.style.transform = 'translate3d(' + fx.toFixed(1) + 'px,' + fy.toFixed(1) + 'px,0) rotate(' + (f.d + sy * f.t * 0.35).toFixed(1) + 'deg)';
+      var fl = flockenLage(flockenDaten[k], k, sy);
+      flockenDaten[k].el.style.transform = flockenTransform(fl);
     }
 
     for (var w = 0; w < wortDaten.length; w++) {
-      var wd = wortDaten[w];
-      var dx = (wd.mitte - (sy + vh / 2)) * wd.f;
-      wd.el.style.transform = 'translate3d(' + dx.toFixed(1) + 'px,0,0)';
+      wortDaten[w].el.style.transform = 'translate3d(' + wortVersatz(wortDaten[w], sy).toFixed(1) + 'px,0,0)';
     }
 
-    /* Bilder in der FlowLogic-Karte: leichte Tiefe, höchstens 48 px */
     for (var e = 0; e < ebenenDaten.length; e++) {
-      var ed = ebenenDaten[e];
-      var ey = begrenzen((ed.mitte - (sy + vh / 2)) * ed.f, -48, 48);
-      ed.el.style.transform = 'translate3d(0,' + ey.toFixed(1) + 'px,0)';
+      ebenenDaten[e].el.style.transform = 'translate3d(0,' + ebenenVersatz(ebenenDaten[e], sy).toFixed(1) + 'px,0)';
     }
 
     if (band && bandBreite > 0) {
-      var bx = (sy * BAND_TEMPO) % bandBreite;
-      band.style.transform = 'translate3d(' + (-bx).toFixed(1) + 'px,0,0)';
+      band.style.transform = 'translate3d(' + (-bandVersatz(sy)).toFixed(1) + 'px,0,0)';
     }
+  }
+
+  function flockenTransform(fl) {
+    return 'translate3d(' + fl.x.toFixed(1) + 'px,' + fl.y.toFixed(1) + 'px,0) rotate(' + fl.r.toFixed(1) + 'deg)';
+  }
+
+  /* ---------- Bahnen für die Scroll-Zeitleiste ---------- */
+
+  /* Tastet eine Größe über den Scrollweg ab und behält nur die Punkte, zwischen denen gerade
+     Linien genügen (Abweichung höchstens toleranz). Sprungstellen (Wiederholung von vorn)
+     bekommen zwei Punkte an derselben Stelle. werte(sy) gibt eine Liste von Zahlen. */
+  function abtasten(werte, schritt, toleranz, spruenge) {
+    var stellen = [];
+    var sy;
+    for (sy = 0; sy < maxScroll; sy += schritt) stellen.push(sy);
+    (spruenge || []).forEach(function (p) {
+      if (p > 0 && p < maxScroll) stellen.push(p - 0.001, p + 0.001);
+    });
+    stellen.push(maxScroll);
+    stellen.sort(function (p, q) { return p - q; });
+
+    var proben = stellen.map(function (p) { return { sy: p, v: werte(p) }; });
+    var punkte = [proben[0]];
+    var start = 0;
+    function passt(von, bis) {
+      var a = proben[von], b = proben[bis];
+      var weite = b.sy - a.sy;
+      for (var k = von + 1; k < bis; k++) {
+        var t = weite > 0 ? (proben[k].sy - a.sy) / weite : 0;
+        for (var n = 0; n < a.v.length; n++) {
+          if (Math.abs(a.v[n] + (b.v[n] - a.v[n]) * t - proben[k].v[n]) > toleranz) return false;
+        }
+      }
+      return true;
+    }
+    for (var j = 2; j < proben.length; j++) {
+      /* über eine Sprungstelle hinweg nie verbinden */
+      var sprung = proben[j].sy - proben[j - 1].sy < 0.01;
+      if (sprung || !passt(start, j)) {
+        punkte.push(proben[j - 1]);
+        start = j - 1;
+      }
+    }
+    if (proben.length > 1) punkte.push(proben[proben.length - 1]);
+    return punkte;
+  }
+
+  function bahnStarten(el, punkte, bild) {
+    var bilder = punkte.map(function (p) {
+      var k = bild(p.v);
+      k.offset = maxScroll > 0 ? begrenzen(p.sy / maxScroll, 0, 1) : 0;
+      return k;
+    });
+    var a = el.animate(bilder, {
+      timeline: new ScrollTimeline({ source: document.scrollingElement || html, axis: 'block' }),
+      /* in Pixeln: fährt die Adressleiste ein, stimmt jede Lage trotzdem genau */
+      rangeStart: '0px',
+      rangeEnd: maxScroll + 'px',
+      fill: 'both',
+      easing: 'linear'
+    });
+    bahnen.push(a);
+  }
+
+  function bahnenStoppen() {
+    bahnen.forEach(function (a) { a.cancel(); });
+    bahnen = [];
+  }
+
+  function bahnenBauen() {
+    var kennung = [maxScroll, vw, vh, oben, basisX, basisY, bandBreite, bisMittel.matches, bisSchmal.matches]
+      .concat(anker.map(function (a) { return [a.x, a.y, a.top, a.d, a.s].join(','); }))
+      .concat(wortDaten.map(function (w) { return w.mitte; }), ebenenDaten.map(function (e) { return e.mitte; }))
+      .join('|');
+    /* z. B. die Adressleiste am Handy fährt aus: Maße gleich, Bahnen bleiben */
+    if (bahnAktiv && kennung === bahnKennung) return;
+    bahnenStoppen();
+    bahnAktiv = false;
+    bahnKennung = '';
+    if (!zeitleisteDa || maxScroll < 1) return;
+    try {
+      /* die Blüte: Lage, Größe und Deckkraft */
+      bahnStarten(bluete, abtasten(function (sy) {
+        var l = bluetenLage(sy);
+        return [l.x, l.y, l.s * GRUNDGROESSE, bluetenDeckkraft(l) * 100];
+      }, 1, 0.3), function (v) {
+        return {
+          transform: 'translate3d(' + v[0].toFixed(2) + 'px,' + v[1].toFixed(2) + 'px,0) translate(-50%,-50%) scale(' + (v[2] / GRUNDGROESSE).toFixed(5) + ')',
+          opacity: begrenzen(v[3] / 100, 0, 1).toFixed(4)
+        };
+      });
+
+      flockenDaten.forEach(function (f, k) {
+        /* Stellen, an denen ein Blatt oben hinausläuft und unten neu beginnt */
+        var spanne = vh + 160;
+        var spruenge = [];
+        for (var m = Math.floor((f.y * spanne - maxScroll * f.t) / spanne) - 1; m <= Math.ceil(f.y * spanne / spanne) + 1; m++) {
+          spruenge.push((f.y * spanne - m * spanne) / f.t);
+        }
+        bahnStarten(f.el, abtasten(function (sy) {
+          var fl = flockenLage(f, k, sy);
+          return [fl.x, fl.y, fl.r];
+        }, 4, 0.4, spruenge), function (v) {
+          return { transform: flockenTransform({ x: v[0], y: v[1], r: v[2] }) };
+        });
+      });
+
+      wortDaten.forEach(function (wd) {
+        bahnStarten(wd.el, abtasten(function (sy) { return [wortVersatz(wd, sy)]; }, 8, 0.3), function (v) {
+          return { transform: 'translate3d(' + v[0].toFixed(2) + 'px,0,0)' };
+        });
+      });
+
+      ebenenDaten.forEach(function (ed) {
+        bahnStarten(ed.el, abtasten(function (sy) { return [ebenenVersatz(ed, sy)]; }, 2, 0.3), function (v) {
+          return { transform: 'translate3d(0,' + v[0].toFixed(2) + 'px,0)' };
+        });
+      });
+
+      if (band && bandBreite > 0) {
+        var spruenge = [];
+        for (var n = 1; n * bandBreite / BAND_TEMPO < maxScroll; n++) spruenge.push(n * bandBreite / BAND_TEMPO);
+        bahnStarten(band, abtasten(function (sy) { return [bandVersatz(sy)]; }, 8, 0.3, spruenge), function (v) {
+          return { transform: 'translate3d(' + (-v[0]).toFixed(2) + 'px,0,0)' };
+        });
+      }
+      bahnAktiv = true;
+      bahnKennung = kennung;
+      /* Stichprobe, sobald die Bahnen laufen: steht die Blüte wirklich dort, wo sie hingehört? */
+      bahnPruefenSobaldBereit(bahnen[0]);
+    } catch (fehler) {
+      aufBildFuerBild();
+    }
+  }
+
+  /* Browser kennt die Zeitleiste nur halb: dann wie früher Bild für Bild */
+  function aufBildFuerBild() {
+    bahnenStoppen();
+    bahnAktiv = false;
+    bahnKennung = '';
+    zeitleisteDa = false;
+    planen();
+  }
+
+  function bahnPruefenSobaldBereit(erste) {
+    if (!erste.ready || !erste.ready.then) return;
+    erste.ready.then(function () {
+      window.requestAnimationFrame(function () {
+        /* inzwischen neu gebaut? Dann prüft die neue Bahn selbst */
+        if (bahnen[0] !== erste) return;
+        if (erste.pending) bahnPruefenSobaldBereit(erste);
+        else bahnPruefen();
+      });
+    }, function () {});
+  }
+
+  function bahnPruefen() {
+    if (!bahnAktiv || !bewegt) return;
+    var sy = scrollY();
+    var l = bluetenLage(sy);
+    var r = bluete.getBoundingClientRect();
+    var fehler = Math.max(Math.abs(r.left + r.width / 2 - (l.x + basisX)), Math.abs(r.top + r.height / 2 - (l.y + basisY - sy)));
+    if (fehler > 3) aufBildFuerBild();
   }
 
   function planen() {
@@ -219,13 +449,24 @@
     }
   }
 
+  /* Größe, Schriften oder Bilder haben sich geändert: im nächsten Bild einmal neu messen,
+     auch wenn mehrere Anlässe zusammenkommen */
   function neuMessen() {
-    if (!bewegt) return;
-    messen();
-    planen();
+    if (!bewegt || messenGeplant) return;
+    messenGeplant = true;
+    window.requestAnimationFrame(function () {
+      messenGeplant = false;
+      if (!bewegt) return;
+      messen();
+      bahnenBauen();
+      zeichnen();
+    });
   }
 
   function zuruecksetzen() {
+    bahnenStoppen();
+    bahnAktiv = false;
+    bahnKennung = '';
     bluete.removeAttribute('style');
     flocken.forEach(function (f) { f.style.transform = ''; });
     woerter.forEach(function (w) { w.style.transform = ''; });
@@ -260,6 +501,7 @@
     if (bewegt) {
       erscheinenBeobachten();
       messen();
+      bahnenBauen();
       planen();
     } else {
       /* Wird die Bewegung später wieder eingeschaltet, nicht noch einmal auftreten */
