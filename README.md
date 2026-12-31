@@ -26,6 +26,7 @@ Studio-Seite von **Project Poppy Games** unter https://www.projectpoppygames.de/
 - Schrift nur Fredoka 600 und 700 wie in den Markenregeln, auch für Fließtext. Nur lokale Schriften. Keine fremden Skripte, Videos, Cookies oder Einbindungen von Google Fonts. Eigene Skripte nur als Datei unter `assets/js/`.
 - Farben nur aus der Farbtabelle der Markenregeln, Transparenz und Verläufe nur zwischen diesen Farben. Bilder aus den Spielen bleiben, wie das Spielprojekt sie liefert (nur verkleinert oder zugeschnitten).
 - Bewegung: Die Mohnblüte wandert beim Scrollen von Platz zu Platz (Elemente `.bluete-platz`). Das Steuerkreuz in der Blütenmitte dreht nie mit und steht immer als „+“. Ohne Skript, bei „weniger Bewegung“ im Gerät und mit dem Schalter „Bewegung anhalten“ steht alles still.
+- Bewegungen beim Scrollen übergibt `bluete.js` dem Browser als Scroll-Zeitleiste (`ScrollTimeline`), damit sie im Takt des Scrollens laufen. Neue Bewegungen genauso einbauen und nicht per Skript bei jedem Bild nachsetzen, sonst ruckeln sie mit Touchpad oder Finger. Browser ohne Scroll-Zeitleiste bewegen alles von selbst Bild für Bild.
 - Die Fußzeile verlinkt Impressum und Datenschutz unter `/flowlogic/`, bis das Studio eigene Rechtsseiten hat.
 - Kein Repo in eine GitHub-Organisation übertragen. GitHub leitet Pages-Adressen dabei nicht weiter.
 - Änderungen nur als Pull Request.
